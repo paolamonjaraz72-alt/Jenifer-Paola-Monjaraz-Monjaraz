@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>CETAC 12</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body{
+    margin:0;
+    font-family:-apple-system, BlinkMacSystemFont;
+    background:linear-gradient(180deg,#ffd6eb,#ffeef7);
+    overflow-x:hidden;
+}
+
+/* ANIMACIONES */
+@keyframes slideUp {
+    from {opacity:0; transform:translateY(40px);}
+    to {opacity:1; transform:translateY(0);}
+}
+
+@keyframes bounce {
+    0%{transform:scale(1);}
+    50%{transform:scale(1.2);}
+    100%{transform:scale(1);}
+}
+
+@keyframes fade {
+    from {opacity:0;}
+    to {opacity:1;}
+}
+
+/* LOGIN */
+#login{
+    text-align:center;
+    margin-top:120px;
+    animation:fade 1s;
+}
+
+input{
+    width:70%;
+    padding:12px;
+    margin:8px;
+    border-radius:20px;
+    border:none;
+    background:#ffffffcc;
+    backdrop-filter:blur(10px);
+    text-align:center;
+}
+
+button{
+    padding:12px 20px;
+    border-radius:20px;
+    border:none;
+    background:#ff2d7a;
+    color:white;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+button:active{
+    transform:scale(0.9);
+}
+
+/* HEADER */
+.header{
+    position:fixed;
+    top:0;
+    width:100%;
+    background:#ffffffcc;
+    backdrop-filter:blur(15px);
+    padding:15px;
+    text-align:center;
+    font-weight:bold;
+}
+
+/* MAIN */
+.main{
+    padding:80px 15px 90px;
+}
+
+/* TARJETAS */
+.card{
+    background:#ffffffcc;
+    backdrop-filter:blur(15px);
+    padding:20px;
+    border-radius:20px;
+    margin:15px 0;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    animation:slideUp 0.5s;
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+/* TABLA */
+table{
+    width:100%;
+}
+
+td,th{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    text-align:center;
+}
+
+/* NAVBAR */
+.navbar{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:#ffffffcc;
+    backdrop-filter:blur(15px);
+    display:flex;
+    justify-content:space-around;
+    padding:10px 0;
+}
+
+.navbar button{
+    background:none;
+    color:#ff2d7a;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    font-size:12px;
+}
+
+.navbar button:active i{
+    animation:bounce 0.3s;
+}
+
+/* SECCIONES */
+.seccion{
+    display:none;
+    animation:fade 0.4s;
+}
+.activa{
+    display:block;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+    <h2>CETAC 12</h2>
+    <input id="usuario" placeholder="Usuario"><br>
+    <input id="password" type="password" placeholder="Contraseña"><br>
+    <button onclick="entrar()">Ingresar</button>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+
+<div class="header">CETAC 12</div>
+
+<div class="main">
+
+<div id="dashboard" class="seccion activa">
+    <div class="card">
+        <h3><i class="fa-solid fa-chart-line"></i> Panel</h3>
+        <p>Sistema escolar</p>
+    </div>
+</div>
+
+<div id="registro" class="seccion">
+    <div class="card">
+        <h3><i class="fa-solid fa-user-plus"></i> Registrar</h3>
+        <input id="nombre" placeholder="Nombre">
+        <input id="grupo" placeholder="Grupo"><br><br>
+        <button onclick="registrar()">Guardar</button>
+    </div>
+</div>
+
+<div id="lista" class="seccion">
+    <div class="card">
+        <h3><i class="fa-solid fa-users"></i> Alumnos</h3>
+        <table id="tablaAlumnos"></table>
+    </div>
+</div>
+
+<div id="calificaciones" class="seccion">
+    <div class="card">
+        <h3><i class="fa-solid fa-pen"></i> Agregar</h3>
+        <input id="alumnoCal" placeholder="Nombre">
+        <input id="calificacion" placeholder="Calificación"><br><br>
+        <button onclick="guardarCalificacion()">Guardar</button>
+    </div>
+
+    <div class="card">
+        <h3><i class="fa-solid fa-star"></i> Calificaciones</h3>
+        <table id="tablaCalificaciones"></table>
+    </div>
+</div>
+
+</div>
+
+<div class="navbar">
+    <button onclick="mostrar('dashboard')"><i class="fa-solid fa-house"></i>Inicio</button>
+    <button onclick="mostrar('registro')"><i class="fa-solid fa-user-plus"></i>Registrar</button>
+    <button onclick="mostrar('lista')"><i class="fa-solid fa-users"></i>Alumnos</button>
+    <button onclick="mostrar('calificaciones')"><i class="fa-solid fa-star"></i>Notas</button>
+</div>
+
+</div>
+
+<script>
+
+function entrar(){
+    if(usuario.value==="admin" && password.value==="1234"){
+        login.style.display="none";
+        app.style.display="block";
+        cargarAlumnos();
+        cargarCalificaciones();
+    } else alert("Error");
+}
+
+function mostrar(sec){
+    document.querySelectorAll(".seccion").forEach(s=>s.classList.remove("activa"));
+    document.getElementById(sec).classList.add("activa");
+}
+
+function registrar(){
+    let alumnos=JSON.parse(localStorage.getItem("alumnos"))||[];
+    alumnos.push({nombre:nombre.value,grupo:grupo.value});
+    localStorage.setItem("alumnos",JSON.stringify(alumnos));
+    cargarAlumnos();
+}
+
+function cargarAlumnos(){
+    let tabla=tablaAlumnos;
+    let alumnos=JSON.parse(localStorage.getItem("alumnos"))||[];
+
+    tabla.innerHTML="<tr><th>Nombre</th><th>Grupo</th><th></th></tr>";
+
+    alumnos.forEach((a,i)=>{
+        tabla.innerHTML+=`
+        <tr>
+        <td>${a.nombre}</td>
+        <td>${a.grupo}</td>
+        <td>
+        <button onclick="editar(${i})">✏️</button>
+        <button onclick="eliminar(${i})">🗑️</button>
+        </td>
+        </tr>`;
+    });
+}
+
+function editar(i){
+    let alumnos=JSON.parse(localStorage.getItem("alumnos"));
+    alumnos[i].nombre=prompt("Nombre:", alumnos[i].nombre);
+    alumnos[i].grupo=prompt("Grupo:", alumnos[i].grupo);
+    localStorage.setItem("alumnos",JSON.stringify(alumnos));
+    cargarAlumnos();
+}
+
+function eliminar(i){
+    let alumnos=JSON.parse(localStorage.getItem("alumnos"));
+    alumnos.splice(i,1);
+    localStorage.setItem("alumnos",JSON.stringify(alumnos));
+    cargarAlumnos();
+}
+
+function guardarCalificacion(){
+    let datos=JSON.parse(localStorage.getItem("calificaciones"))||[];
+    datos.push({nombre:alumnoCal.value,cal:parseFloat(calificacion.value)});
+    localStorage.setItem("calificaciones",JSON.stringify(datos));
+    cargarCalificaciones();
+}
+
+function cargarCalificaciones(){
+    let tabla=tablaCalificaciones;
+    let datos=JSON.parse(localStorage.getItem("calificaciones"))||[];
+
+    tabla.innerHTML="<tr><th>Nombre</th><th>Calificación</th><th></th></tr>";
+
+    let suma=0;
+
+    datos.forEach((c,i)=>{
+        suma+=c.cal;
+        tabla.innerHTML+=`
+        <tr>
+        <td>${c.nombre}</td>
+        <td>${c.cal}</td>
+        <td><button onclick="eliminarCal(${i})">🗑️</button></td>
+        </tr>`;
+    });
+
+    let promedio=datos.length?(suma/datos.length).toFixed(2):0;
+
+    tabla.innerHTML+=`
+    <tr>
+    <td><b>Promedio</b></td>
+    <td colspan="2">${promedio}</td>
+    </tr>`;
+}
+
+function eliminarCal(i){
+    let datos=JSON.parse(localStorage.getItem("calificaciones"));
+    datos.splice(i,1);
+    localStorage.setItem("calificaciones",JSON.stringify(datos));
+    cargarCalificaciones();
+}
+
+</script>
+
+</body>
+</html>
